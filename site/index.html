@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>财富心智书库</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <aside class="rail" aria-label="书库导航">
+        <div class="brand">
+          <span class="brand-mark">WM</span>
+          <div>
+            <p class="eyebrow">Wealth Mindset</p>
+            <h1>财富心智书库</h1>
+          </div>
+        </div>
+
+        <label class="search">
+          <span>检索</span>
+          <input id="searchInput" type="search" placeholder="书名、关键词、核心观点" autocomplete="off" />
+        </label>
+
+        <div class="filter-group">
+          <p class="filter-title">主题</p>
+          <div id="categoryFilters" class="chips"></div>
+        </div>
+
+        <div class="metric-grid">
+          <div>
+            <strong id="bookCount">0</strong>
+            <span>本书</span>
+          </div>
+          <div>
+            <strong id="sectionCount">0</strong>
+            <span>章节摘要</span>
+          </div>
+        </div>
+      </aside>
+
+      <section class="workspace">
+        <header class="topline">
+          <div>
+            <p class="eyebrow">Research Desk</p>
+            <h2>从书籍到可检索的投资判断</h2>
+          </div>
+          <a class="source-link" href="../data/books.json">查看 JSON</a>
+        </header>
+
+        <section class="reading-map" aria-label="推荐阅读路径">
+          <article>
+            <span>01</span>
+            <strong>财商启蒙</strong>
+            <p>先建立资产、现金流、储蓄和复利的直觉。</p>
+          </article>
+          <article>
+            <span>02</span>
+            <strong>价值与成长</strong>
+            <p>再理解安全边际、企业质量、估值和调研。</p>
+          </article>
+          <article>
+            <span>03</span>
+            <strong>组合与心理</strong>
+            <p>最后处理资产配置、周期、群体情绪和交易纪律。</p>
+          </article>
+        </section>
+
+        <div class="content-grid">
+          <section class="book-list-panel" aria-label="书籍列表">
+            <div class="panel-head">
+              <h3>书籍索引</h3>
+              <span id="resultCount">0 results</span>
+            </div>
+            <div id="bookList" class="book-list"></div>
+          </section>
+
+          <article id="bookDetail" class="detail-panel" aria-live="polite"></article>
+        </div>
+      </section>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>

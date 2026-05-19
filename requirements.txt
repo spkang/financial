@@ -1,0 +1,2 @@
+# No third-party Python packages are required.
+# PDF text verification uses macOS PDFKit through scripts/pdf_extract.swift.

@@ -2,6 +2,35 @@
 
 ## Technical guide to making money and investing 
 
+## Wealth Mindset Knowledge Base
+
+This fork adds a local knowledge base for the included finance and investing
+books.
+
+- `data/books.json` contains the structured index used by the frontend.
+- `knowledge/books/*/SKILL.md` contains skill-style notes for each book.
+- `site/` contains a static reading and search interface.
+- `scripts/build_knowledge_base.py` regenerates the JSON and skill notes.
+- `scripts/pdf_extract.swift` verifies PDF extraction with macOS PDFKit.
+
+Run the static site locally:
+
+```bash
+python3 -m http.server 4173
+```
+
+Then open:
+
+```text
+http://127.0.0.1:4173/site/
+```
+
+Regenerate the book index and notes:
+
+```bash
+python3 scripts/build_knowledge_base.py
+```
+
 :two_hearts:  **整理不易，欢迎Follow, Star后面会持续更新** :two_hearts: 
 
 # :closed_book:【书籍推荐(初级，进阶，高阶)共16本】
@@ -396,6 +425,5 @@ Crypto 项目数据库，项目信息、知名人员关联信息、机构信息�
 
 
 :love_letter:  **所有数据及资源，来源于公开平台数据进行整理汇总**
-
 
 

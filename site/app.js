@@ -1,5 +1,5 @@
 const state = {
-  books: [],
+  resources: [],
   activeId: null,
   category: "全部",
   query: "",
@@ -18,35 +18,57 @@ const els = {
 const normalize = (value) => String(value || "").toLowerCase().trim();
 
 async function loadBooks() {
-  const response = await fetch("../data/books.json");
-  if (!response.ok) {
-    throw new Error(`Unable to load books.json: ${response.status}`);
+  const [booksResponse, articlesResponse] = await Promise.all([
+    fetch("../data/books.json"),
+    fetch("../data/articles.json"),
+  ]);
+  if (!booksResponse.ok) {
+    throw new Error(`Unable to load books.json: ${booksResponse.status}`);
   }
-  const payload = await response.json();
-  state.books = payload.books || [];
-  state.activeId = state.books[0]?.id || null;
+  if (!articlesResponse.ok) {
+    throw new Error(`Unable to load articles.json: ${articlesResponse.status}`);
+  }
+
+  const booksPayload = await booksResponse.json();
+  const articlesPayload = await articlesResponse.json();
+  const books = (booksPayload.books || []).map((book) => ({
+    ...book,
+    content_type: "book",
+    source_label: book.source_pdf,
+    metric_label: book.page_count ? `${book.page_count} 页` : "页数未知",
+  }));
+  const articles = (articlesPayload.articles || []).map((article) => ({
+    ...article,
+    source_label: article.source_url,
+    metric_label: article.published_at || "日期未知",
+  }));
+
+  state.resources = [...books, ...articles];
+  state.activeId = state.resources[0]?.id || null;
   render();
 }
 
 function filteredBooks() {
   const q = normalize(state.query);
-  return state.books.filter((book) => {
-    const categoryMatch = state.category === "全部" || book.category === state.category;
+  return state.resources.filter((resource) => {
+    const categoryMatch = state.category === "全部" || resource.category === state.category;
     const haystack = normalize([
-      book.title,
-      book.category,
-      book.version_note,
-      book.book_summary,
-      ...(book.keywords || []),
-      ...(book.key_ideas || []),
-      ...(book.sections || []).flat(),
+      resource.title,
+      resource.subtitle,
+      resource.author,
+      resource.category,
+      resource.version_note,
+      resource.book_summary,
+      ...(resource.keywords || []),
+      ...(resource.key_ideas || []),
+      ...(resource.sections || []).flat(),
     ].join(" "));
     return categoryMatch && (!q || haystack.includes(q));
   });
 }
 
 function renderFilters() {
-  const categories = ["全部", ...new Set(state.books.map((book) => book.category))];
+  const categories = ["全部", ...new Set(state.resources.map((resource) => resource.category))];
   els.filters.innerHTML = categories.map((category) => {
     const active = category === state.category ? " is-active" : "";
     return `<button class="chip${active}" type="button" data-category="${category}">${category}</button>`;
@@ -62,10 +84,10 @@ function renderList(books) {
 
   els.list.innerHTML = books.map((book) => {
     const active = book.id === state.activeId ? " is-active" : "";
-    const pages = book.page_count ? `${book.page_count} 页` : "页数未知";
+    const typeLabel = book.content_type === "article" ? "文章" : "书籍";
     return `
       <button class="book-card${active}" type="button" data-book-id="${book.id}">
-        <span class="book-meta"><span>${book.category}</span><span>${pages}</span><span>${book.sections.length} 节</span></span>
+        <span class="book-meta"><span>${typeLabel}</span><span>${book.category}</span><span>${book.metric_label}</span><span>${book.sections.length} 节</span></span>
         <strong>${book.title}</strong>
         <p>${book.book_summary}</p>
       </button>
@@ -80,6 +102,11 @@ function renderDetail(book) {
   }
 
   const flags = (book.quality_flags || []).filter((flag) => !flag.startsWith("extract_failed"));
+  const summaryTitle = book.content_type === "article" ? "全文摘要" : "全书摘要";
+  const sectionTitle = book.content_type === "article" ? "文章小节摘要" : "章节/小节摘要";
+  const sourceLine = book.content_type === "article"
+    ? `<p><strong>来源：</strong><a href="${book.source_url}">${book.source_host}</a>；发布：${book.published_at || "未知"}；状态：${flags.join("、") || "未记录"}</p>`
+    : `<p><strong>来源：</strong>${book.source_pdf}；${book.page_count || "未知"} 页；抽取状态：${flags.join("、") || "未记录"}</p>`;
   els.detail.innerHTML = `
     <div class="detail-title">
       <div>
@@ -90,7 +117,7 @@ function renderDetail(book) {
     </div>
 
     <section class="detail-block">
-      <h3>全书摘要</h3>
+      <h3>${summaryTitle}</h3>
       <p>${book.book_summary}</p>
     </section>
 
@@ -102,7 +129,7 @@ function renderDetail(book) {
     </section>
 
     <section class="detail-block">
-      <h3>章节/小节摘要</h3>
+      <h3>${sectionTitle}</h3>
       <div class="section-grid">
         ${book.sections.map(([title, summary], index) => `
           <article class="section-card">
@@ -117,14 +144,14 @@ function renderDetail(book) {
       <h3>检索提示</h3>
       <p>${book.reading_path}</p>
       <p><strong>关键词：</strong>${book.keywords.join("、")}</p>
-      <p><strong>来源：</strong>${book.source_pdf}；${book.page_count || "未知"} 页；抽取状态：${flags.join("、") || "未记录"}</p>
+      ${sourceLine}
     </section>
   `;
 }
 
 function renderMetrics() {
-  els.bookCount.textContent = state.books.length;
-  els.sectionCount.textContent = state.books.reduce((total, book) => total + book.sections.length, 0);
+  els.bookCount.textContent = state.resources.length;
+  els.sectionCount.textContent = state.resources.reduce((total, book) => total + book.sections.length, 0);
 }
 
 function render() {
@@ -135,7 +162,7 @@ function render() {
     state.activeId = books[0]?.id || null;
   }
   renderList(books);
-  renderDetail(state.books.find((book) => book.id === state.activeId));
+  renderDetail(state.resources.find((book) => book.id === state.activeId));
 }
 
 els.search.addEventListener("input", (event) => {

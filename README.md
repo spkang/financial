@@ -7,8 +7,10 @@
 This fork adds a local knowledge base for the included finance and investing
 books.
 
-- `data/books.json` contains the structured index used by the frontend.
+- `data/books.json` contains the structured book index used by the frontend.
+- `data/articles.json` contains external article indexes and summaries.
 - `knowledge/books/*/SKILL.md` contains skill-style notes for each book.
+- `knowledge/articles/*/SKILL.md` contains skill-style notes for articles.
 - `site/` contains a static reading and search interface.
 - `scripts/build_knowledge_base.py` regenerates the JSON and skill notes.
 - `scripts/pdf_extract.swift` verifies PDF extraction with macOS PDFKit.
@@ -425,5 +427,4 @@ Crypto 项目数据库，项目信息、知名人员关联信息、机构信息�
 
 
 :love_letter:  **所有数据及资源，来源于公开平台数据进行整理汇总**
-
 
